@@ -1,0 +1,13 @@
+# city around the site. Windows are drawn from the world position (3.3 m bays, 3.65 m storeys: estimates) and fade to an even tone with distance; vertex alpha = share of glass
+m=new("CityWall"); vc=ex(m,"VertexColor")
+e=custom(m,HASH+"""float3 n=normalize(N); float up=step(.5,n.z); float2 t=normalize(float2(-n.y,n.x)+1e-5); float2 q=float2(dot(WP.xy,t)/330.,WP.z/365.), f=frac(q), w=max(fwidth(q),1e-4); float3 h=q_.h(float3(floor(q.x)*1.7+VCC.r*911.,floor(q.y)*2.3+VCC.g*733.,VCC.b*517.));
+float hw=lerp(.22,.47,A), hh=lerp(.27,.36,A); float m_=saturate((hw-abs(f.x-.5))/w.x+.5)*saturate((hh-abs(f.y-.5))/w.y+.5); float far_=saturate(max(w.x,w.y)*1.6-.35); m_=lerp(m_,4*hw*hh,far_); if(A<.04) m_=0; float gl=m_*(1-up);
+float3 c=lerp(VCC*1.15,float3(.035,.045,.055)*(1+.5*h.x*(1-far_)),gl); float3 r=float3(.17,.165,.155)*(.6+.9*frac(VCC.r*37.+VCC.g*91.))+VCC*.12; c=lerp(c,r,up);
+float on=lerp(step(h.y,Lt*.42),Lt*.42,far_); Em=Nt*gl*on*lerp(float3(1,.68,.36),float3(.9,.95,1),step(.72,h.z)*(1-far_))*30.; Ro=lerp(.88,lerp(.16,.4,far_),gl); return c;""",
+ dict(WP=wpos(m),N=(ex(m,"VertexNormalWS"),""),VCC=(vc,""),A=(vc,"A"),Nt=hour(m),Lt=hour(m,"Lit")),(("Ro",F1),("Em",F3)))
+wire(m,e,False,True); scalar(m,0,MP.MP_METALLIC); M["CityWall"]=m
+for n_,k_ in (("CityGroundNear",1.),("CityGroundFar",1.)):
+    m=new(n_); s_=ex(m,"TextureSample",texture=T["T_"+n_]); s_.set_editor_property("sampler_source",unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+    e=custom(m,HASH+"""float w=X4; float d=length(WP-Cam)/100.; float2 p=WP.xy/100.; float2 a=float2(0,0); float fx=max(length(fwidth(p)),1e-3); for(int k=0;k<3;k++){ float L=k==0?46.:(k==1?17.:6.5); float2 v=k==0?float2(.9,.5):(k==1?float2(-.6,.9):float2(1.1,-.3)); float2 Q=(k==1?float2(p.x*.8-p.y*.6,p.x*.6+p.y*.8):p)/L+v*Tm*(k+1)*.10, i=floor(Q), f=frac(Q), z=f*f*(3-2*f); float A0=q_.h(float3(i,k)).x,B0=q_.h(float3(i+float2(1,0),k)).x,C0=q_.h(float3(i+float2(0,1),k)).x,D0=q_.h(float3(i+1,k)).x; a+=6*f*(1-f)*float2(lerp(B0-A0,D0-C0,z.y),lerp(C0-A0,D0-B0,z.x))*saturate(L/(fx*3.)-.6)*(k==0?1.:.8); }; No=normalize(float3(a*.045*w,1)); Ro=lerp(.92,lerp(.10,.30,saturate(d/5000.)),w); float g=q_.h(float3(floor(p/3.),3)).x; float3 c=X*(1+(g-.5)*.10*saturate(1.2-d/900.)*(1-w));
+Em=Nt*(1-w)*Lt*.42*float3(1,.62,.30)*saturate((dot(X,1)-.12)*3.)*step(X.g,X.r*1.06)*2.6; return c;""",dict(X=(s_,"RGB"),X4=(s_,"A"),WP=wpos(m),Cam=(ex(m,"CameraPositionWS"),""),Tm=(ex(m,"Time"),""),Nt=hour(m),Lt=hour(m,"Lit")),OUT+(("Em",F3),)); wire(m,e,True,True); scalar(m,0,MP.MP_METALLIC); M[n_]=m
+for n_ in ("CityWall","CityGroundNear","CityGroundFar"): ML.recompile_material(M[n_])

@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+.env*
+*.log
+*.blend1
+/builds/
+source/Music/**/*.mp3
+source/Music/**/*.m4a
+source/Music/**/*.wav
+source/Music/**/*.ogg
+source/Music/**/*.flac
+source/unreal/WTCRebuild/Binaries/
+source/unreal/WTCRebuild/DerivedDataCache/
+source/unreal/WTCRebuild/Intermediate/
+source/unreal/WTCRebuild/Saved/

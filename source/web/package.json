@@ -1,0 +1,1 @@
+{"name":"wtc-rebuild-web","private":true,"type":"module","version":"0.6.0","scripts":{"build":"esbuild src/main.js --bundle --minify --format=esm --target=es2022 --alias:postprocessing=./src/stub.js --outfile=public/app.js"},"dependencies":{"esbuild":"^0.28.2","n8ao":"^2.1.2","three":"^0.188.0","three-mesh-bvh":"^0.10.1","ws":"^8.23.4"}}
